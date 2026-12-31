@@ -206,4 +206,42 @@ describe('Chess App 3D integration', () => {
     expect(screen.getByTestId('btn-free-orbit')).toBeInTheDocument();
     expect(localStorage.getItem('chess-vfx-render-mode')).toBe('3d');
   });
+
+  it('enters and exits fullscreen board-only mode via button and Escape key while preserving game state', () => {
+    render(<App />);
+    const app = screen.getByTestId('chess-app');
+    const board = screen.getByTestId('chess-board');
+
+    clickSquare('e2');
+    clickSquare('e4');
+
+    fireEvent.click(screen.getByTestId('btn-fullscreen-board'));
+    expect(app).toHaveAttribute('data-fullscreen', 'true');
+    expect(board).toHaveAttribute('data-fullscreen', 'true');
+    expect(screen.getByTestId('btn-exit-fullscreen')).toBeInTheDocument();
+
+    expect(screen.queryByTestId('player-bar-w')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('player-bar-b')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('btn-new-game')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('theme-option-sculpture-3d')).not.toBeInTheDocument();
+
+    // Game remains interactive inside fullscreen mode
+    clickSquare('e7');
+    clickSquare('e5');
+    expect(screen.getByRole('button', { name: 'e4' })).toHaveAttribute('data-piece-on-square', 'wp');
+    expect(screen.getByRole('button', { name: 'e5' })).toHaveAttribute('data-piece-on-square', 'bp');
+
+    // Exit via Escape
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(app).toHaveAttribute('data-fullscreen', 'false');
+    expect(screen.getByTestId('player-bar-w')).toBeInTheDocument();
+    expect(screen.getByTestId('btn-new-game')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'e5' })).toHaveAttribute('data-piece-on-square', 'bp');
+
+    // Enter again and exit via floating button
+    fireEvent.click(screen.getByTestId('btn-fullscreen-board'));
+    expect(app).toHaveAttribute('data-fullscreen', 'true');
+    fireEvent.click(screen.getByTestId('btn-exit-fullscreen'));
+    expect(app).toHaveAttribute('data-fullscreen', 'false');
+  });
 });

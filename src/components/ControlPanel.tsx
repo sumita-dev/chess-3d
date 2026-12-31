@@ -2,6 +2,7 @@ import {
   Flag,
   Handshake,
   Lock,
+  Maximize2,
   Move3d,
   RefreshCw,
   RotateCcw,
@@ -23,6 +24,8 @@ export interface ControlPanelProps {
   onManualFlip: () => void;
   freeCameraOrbit: boolean;
   onToggleFreeOrbit: () => void;
+  isFullscreen: boolean;
+  onToggleFullscreen: () => void;
   clockPresetId: ClockPresetId;
   onChangeClockPreset: (presetId: ClockPresetId) => void;
   reducedMotion: boolean;
@@ -52,6 +55,8 @@ export function ControlPanel({
   onManualFlip,
   freeCameraOrbit,
   onToggleFreeOrbit,
+  isFullscreen,
+  onToggleFullscreen,
   clockPresetId,
   onChangeClockPreset,
   reducedMotion,
@@ -166,6 +171,21 @@ export function ControlPanel({
               );
             })}
           </div>
+          <button
+            type="button"
+            data-testid="btn-fullscreen-board"
+            aria-pressed={isFullscreen}
+            onClick={onToggleFullscreen}
+            className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-xl border px-3 py-1.5 text-[11px] font-semibold transition cursor-pointer hover:brightness-110"
+            style={{
+              background: theme.ui.badgeBg,
+              borderColor: theme.ui.accent,
+              color: theme.ui.badgeText,
+            }}
+          >
+            <Maximize2 className="h-3.5 w-3.5" style={{ color: theme.ui.accent }} />
+            Toàn màn hình bàn cờ
+          </button>
         </div>
 
         {/* 2-player view mode */}

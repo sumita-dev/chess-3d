@@ -138,4 +138,45 @@ describe('Vfx3DSimulation', () => {
     const lightStrike = light.lightningBolts.find((b) => b.phase === 'strike')!;
     expect(lightStrike.branches.length).toBeLessThan(fullStrike.branches.length);
   });
+
+  it('emits Caro placement, open-four alert, and victory lightning VFX respecting reducedMotion', () => {
+    const sim = new Vfx3DSimulation();
+    const theme = getThemeById('sculpture-3d');
+
+    sim.emitCaroMove({ x: 0, y: 0.1, z: 0 }, 'X', false, theme);
+    const afterNormal = sim.getStats();
+    expect(afterNormal.effects).toBeGreaterThanOrEqual(1);
+    expect(afterNormal.particles).toBeGreaterThan(0);
+
+    sim.clear();
+    sim.emitCaroMove({ x: 0, y: 0.1, z: 0 }, 'O', true, theme);
+    const afterOpenFour = sim.getStats();
+    expect(afterOpenFour.effects).toBeGreaterThanOrEqual(2);
+    expect(afterOpenFour.flashes).toBeGreaterThanOrEqual(1);
+
+    sim.clear();
+    sim.emitCaroWin(
+      [
+        { x: -1.4, y: 0.2, z: 0 },
+        { x: -0.7, y: 0.2, z: 0 },
+        { x: 0, y: 0.2, z: 0 },
+        { x: 0.7, y: 0.2, z: 0 },
+        { x: 1.4, y: 0.2, z: 0 },
+      ],
+      theme
+    );
+    expect(sim.getStats().bolts).toBeGreaterThanOrEqual(1);
+    expect(sim.getStats().effects).toBeGreaterThanOrEqual(2);
+    expect(sim.getCameraShake()).toBeGreaterThan(0);
+
+    const lightSim = new Vfx3DSimulation({ reducedMotion: true });
+    lightSim.emitCaroWin(
+      [
+        { x: -1, y: 0.2, z: 0 },
+        { x: 1, y: 0.2, z: 0 },
+      ],
+      theme
+    );
+    expect(lightSim.getCameraShake()).toBe(0);
+  });
 });

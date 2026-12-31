@@ -497,6 +497,129 @@ export class Vfx3DSimulation {
     this.enforceCap();
   }
 
+  public emitCaroMove(
+    pos: WorldPoint3D,
+    mark: 'X' | 'O',
+    isOpenFour: boolean,
+    theme: ChessTheme
+  ): void {
+    const scale = this.reducedMotion ? 0.35 : 1;
+    const primary = mark === 'X' ? '#ef4444' : '#38bdf8';
+    const secondary = theme.vfx.palette.primary;
+
+    this.effects.push({
+      id: this.nextId++,
+      kind: 'ring',
+      from: { ...pos, y: 0.1 },
+      to: { ...pos, y: 0.1 },
+      color: primary,
+      secondaryColor: secondary,
+      startScale: 0.14,
+      endScale: isOpenFour ? 1.55 : 0.72,
+      life: 0,
+      maxLife: isOpenFour ? 0.62 : 0.38,
+    });
+
+    this.spawnBurst(
+      pos,
+      Math.max(4, Math.round((isOpenFour ? 18 : 10) * scale)),
+      primary,
+      mark === 'X' ? 'shard' : 'octahedron',
+      isOpenFour ? 2.6 : 1.65,
+      isOpenFour ? 2.2 : 1.35,
+      isOpenFour ? 0.62 : 0.42,
+      4.5
+    );
+
+    if (isOpenFour) {
+      this.effects.push({
+        id: this.nextId++,
+        kind: 'ring',
+        from: { ...pos, y: 0.14 },
+        to: { ...pos, y: 0.14 },
+        color: theme.vfx.palette.check,
+        secondaryColor: secondary,
+        startScale: 0.2,
+        endScale: 2.05,
+        life: 0,
+        maxLife: 0.72,
+      });
+      this.addFlash(pos, primary, 8, 0.38);
+      this.bumpShake(0.14);
+    }
+
+    this.enforceCap();
+  }
+
+  public emitCaroWin(linePositions: WorldPoint3D[], theme: ChessTheme): void {
+    if (linePositions.length === 0) return;
+    const scale = this.reducedMotion ? 0.35 : 1;
+    const start = linePositions[0];
+    const end = linePositions[linePositions.length - 1];
+    const mid: WorldPoint3D = {
+      x: (start.x + end.x) / 2,
+      y: Math.max(start.y, end.y) + 0.25,
+      z: (start.z + end.z) / 2,
+    };
+
+    this.emitLightningSequence(start, end, 'q', true);
+    this.effects.push(
+      {
+        id: this.nextId++,
+        kind: 'beam',
+        from: { ...start, y: 0.24 },
+        to: { ...end, y: 0.24 },
+        color: theme.vfx.palette.primary,
+        secondaryColor: '#fef08a',
+        startScale: 0.28,
+        endScale: 0.08,
+        life: 0,
+        maxLife: 1.25,
+      },
+      {
+        id: this.nextId++,
+        kind: 'nova',
+        from: { ...mid, y: 0.9 },
+        to: { ...mid, y: 0.9 },
+        color: theme.vfx.palette.primary,
+        secondaryColor: theme.vfx.palette.secondary,
+        startScale: 0.3,
+        endScale: 3.1,
+        life: 0,
+        maxLife: 1.15,
+      },
+      {
+        id: this.nextId++,
+        kind: 'pillar',
+        from: { ...mid, y: 0 },
+        to: { ...mid, y: 8.2 },
+        color: theme.vfx.palette.primary,
+        secondaryColor: '#fef08a',
+        startScale: 0.95,
+        endScale: 0.06,
+        life: 0,
+        maxLife: 1.2,
+      }
+    );
+
+    for (const pt of linePositions) {
+      this.spawnBurst(
+        pt,
+        Math.max(4, Math.round(14 * scale)),
+        theme.vfx.palette.primary,
+        'octahedron',
+        3.8,
+        4.6,
+        1.1,
+        4.8
+      );
+    }
+
+    this.addFlash({ ...mid, y: 1.4 }, theme.vfx.palette.primary, 24, 0.85);
+    this.bumpShake(0.42);
+    this.enforceCap();
+  }
+
   public step(dtSec: number): void {
     const dt = Math.min(0.05, Math.max(0, dtSec));
 

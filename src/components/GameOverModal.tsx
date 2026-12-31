@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Handshake, RefreshCw, Trophy } from 'lucide-react';
 import type { Color, DrawReason, GameStatus } from '../engine/chessGame';
 import type { ChessTheme } from '../themes/chessThemes';
@@ -11,6 +12,9 @@ export interface GameOverModalProps {
   theme: ChessTheme;
   onNewGame: () => void;
   onClose: () => void;
+  titleOverride?: string;
+  subtitleOverride?: string;
+  iconOverride?: ReactNode;
 }
 
 const DRAW_LABELS: Record<Exclude<DrawReason, null>, string> = {
@@ -29,17 +33,22 @@ export function GameOverModal({
   theme,
   onNewGame,
   onClose,
+  titleOverride,
+  subtitleOverride,
+  iconOverride,
 }: GameOverModalProps) {
   const isDraw = status === 'draw';
-  const title = isDraw
-    ? 'Ván đấu Hòa!'
-    : `Phe ${winner === 'w' ? 'Trắng' : 'Đen'} Chiến thắng!`;
+  const title =
+    titleOverride ??
+    (isDraw ? 'Ván đấu Hòa!' : `Phe ${winner === 'w' ? 'Trắng' : 'Đen'} Chiến thắng!`);
 
-  let subtitle = '';
-  if (status === 'checkmate') subtitle = 'Chiếu hết tuyệt đối';
-  else if (status === 'resigned') subtitle = 'Đối thủ đã đầu hàng';
-  else if (status === 'timeout') subtitle = 'Đối thủ đã hết thời gian';
-  else if (isDraw && drawReason) subtitle = DRAW_LABELS[drawReason];
+  let subtitle = subtitleOverride ?? '';
+  if (!subtitleOverride) {
+    if (status === 'checkmate') subtitle = 'Chiếu hết tuyệt đối';
+    else if (status === 'resigned') subtitle = 'Đối thủ đã đầu hàng';
+    else if (status === 'timeout') subtitle = 'Đối thủ đã hết thời gian';
+    else if (isDraw && drawReason) subtitle = DRAW_LABELS[drawReason];
+  }
 
   return (
     <div
@@ -61,7 +70,9 @@ export function GameOverModal({
             borderColor: theme.ui.accent,
           }}
         >
-          {isDraw ? (
+          {iconOverride ? (
+            iconOverride
+          ) : isDraw ? (
             <Handshake className="h-8 w-8" style={{ color: theme.ui.accent }} />
           ) : winner ? (
             <PieceSvg type="k" color={winner} themeId={theme.id} className="w-12 h-12" />

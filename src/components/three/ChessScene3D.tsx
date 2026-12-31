@@ -32,6 +32,7 @@ export interface ChessScene3DProps {
   reducedMotion: boolean;
   lastMoveEventSeq: number;
   resetCameraSeq: number;
+  isFullscreen?: boolean;
   onSquareClick: (square: Square) => void;
 }
 
@@ -51,6 +52,7 @@ export function ChessScene3D({
   reducedMotion,
   lastMoveEventSeq,
   resetCameraSeq,
+  isFullscreen = false,
   onSquareClick,
 }: ChessScene3DProps) {
   const { camera } = useThree();
@@ -70,17 +72,29 @@ export function ChessScene3D({
     vfxSimRef.current.setReducedMotion(reducedMotion);
   }, [reducedMotion]);
 
-  // Smooth camera transition when switching view mode, auto-flip, manual flip, locking orbit, or pressing reset camera
+  // Smooth camera transition when switching view mode, auto-flip, manual flip, locking orbit, toggling fullscreen, or pressing reset camera
   useEffect(() => {
     if (viewMode === 'tabletop') {
-      desiredCamPosRef.current.set(0, 14.4, 0.45);
+      if (isFullscreen) {
+        desiredCamPosRef.current.set(0, 12.2, 0.35);
+      } else {
+        desiredCamPosRef.current.set(0, 14.4, 0.45);
+      }
     } else if (isBoardFlipped) {
-      desiredCamPosRef.current.set(0, 11.4, -10.2);
+      if (isFullscreen) {
+        desiredCamPosRef.current.set(0, 9.6, -8.6);
+      } else {
+        desiredCamPosRef.current.set(0, 11.4, -10.2);
+      }
     } else {
-      desiredCamPosRef.current.set(0, 11.4, 10.2);
+      if (isFullscreen) {
+        desiredCamPosRef.current.set(0, 9.6, 8.6);
+      } else {
+        desiredCamPosRef.current.set(0, 11.4, 10.2);
+      }
     }
     cameraAnimatingRef.current = true;
-  }, [viewMode, isBoardFlipped, resetCameraSeq, freeCameraOrbit]);
+  }, [viewMode, isBoardFlipped, resetCameraSeq, freeCameraOrbit, isFullscreen]);
 
   // Trigger 3D lift swirl VFX when picking up a piece
   useEffect(() => {

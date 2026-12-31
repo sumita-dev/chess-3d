@@ -127,6 +127,42 @@ export class ChessSoundEngine {
     this.playTone(ctx, out, now + 0.06, 'sine', 310, 200, 0.11, 0.28);
   }
 
+  public playCaroPlace(mark: 'X' | 'O', isOpenFour = false): void {
+    const audio = this.ensureContext();
+    if (!audio) return;
+    const { ctx, out } = audio;
+    const now = ctx.currentTime;
+
+    if (mark === 'X') {
+      // Crisp carved-stone click with warm wood transient
+      this.playTone(ctx, out, now, 'triangle', 520, 210, 0.075, 0.38);
+      this.playNoiseBurst(ctx, out, now, 0.04, 1850, 0.26);
+    } else {
+      // Smooth jade/porcelain chime tap
+      this.playTone(ctx, out, now, 'sine', 392, 260, 0.09, 0.36);
+      this.playNoiseBurst(ctx, out, now, 0.035, 2400, 0.20);
+    }
+
+    if (isOpenFour) {
+      // Dramatic rising warning interval when forming open-4 threat
+      this.playTone(ctx, out, now + 0.06, 'triangle', 659.25, 880, 0.12, 0.28);
+      this.playTone(ctx, out, now + 0.14, 'sine', 880, 1174.66, 0.18, 0.26);
+    }
+  }
+
+  public playCaroWin(): void {
+    const audio = this.ensureContext();
+    if (!audio) return;
+    const { ctx, out } = audio;
+    const now = ctx.currentTime;
+
+    this.playLightningStrike('heavy');
+    this.playTone(ctx, out, now + 0.04, 'triangle', 261.63, 261.63, 0.42, 0.30);
+    this.playTone(ctx, out, now + 0.12, 'triangle', 329.63, 329.63, 0.46, 0.32);
+    this.playTone(ctx, out, now + 0.20, 'triangle', 392.0, 392.0, 0.50, 0.34);
+    this.playTone(ctx, out, now + 0.28, 'sine', 523.25, 523.25, 0.72, 0.42);
+  }
+
   public playLightningStrike(intensity: 'light' | 'medium' | 'heavy'): void {
     const audio = this.ensureContext();
     if (!audio) return;

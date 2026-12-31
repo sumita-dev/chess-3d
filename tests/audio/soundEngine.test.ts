@@ -233,4 +233,27 @@ describe('ChessSoundEngine', () => {
     expect(fakeCtx.oscillatorsCreated).toBe(oscBefore);
     expect(fakeCtx.buffersCreated).toBe(bufBefore);
   });
+
+  it('plays distinct Caro placement, open-four alert, and victory sounds and respects mute', () => {
+    const engine = new ChessSoundEngine();
+    fakeCtx.oscillatorsCreated = 0;
+    fakeCtx.buffersCreated = 0;
+
+    engine.playCaroPlace('X');
+    expect(fakeCtx.oscillatorsCreated + fakeCtx.buffersCreated).toBeGreaterThanOrEqual(2);
+
+    const afterX = fakeCtx.oscillatorsCreated + fakeCtx.buffersCreated;
+    engine.playCaroPlace('O', true);
+    expect(fakeCtx.oscillatorsCreated + fakeCtx.buffersCreated).toBeGreaterThan(afterX + 1);
+
+    const beforeWin = fakeCtx.oscillatorsCreated + fakeCtx.buffersCreated;
+    engine.playCaroWin();
+    expect(fakeCtx.oscillatorsCreated + fakeCtx.buffersCreated).toBeGreaterThan(beforeWin + 3);
+
+    const beforeMuted = fakeCtx.oscillatorsCreated + fakeCtx.buffersCreated;
+    engine.setMuted(true);
+    engine.playCaroPlace('X', true);
+    engine.playCaroWin();
+    expect(fakeCtx.oscillatorsCreated + fakeCtx.buffersCreated).toBe(beforeMuted);
+  });
 });
